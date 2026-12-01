@@ -8,7 +8,7 @@
 // Preview any Theme with ?theme=christmas or ?theme=standard.
 export const themeScript = `(function () {
   var d = new Date(), m = d.getMonth(), day = d.getDate();
-  var theme = m >= 11 || (m === 0 && day <= 6) ? "christmas" : "standard";
+  var theme = m >= 10 || (m === 0 && day <= 6) ? "christmas" : "standard";
   var preview = new URLSearchParams(location.search).get("theme");
   if (preview === "christmas" || preview === "standard") theme = preview;
   document.documentElement.dataset.theme = theme;
