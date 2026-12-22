@@ -5,11 +5,11 @@
 
 /* Standard Theme. Seasonal Themes (Christmas, Birthday) will override these tokens. */
 :root {
-  --background: #212529;
+  --background: #1e1e2e;
   --foreground: #f8f9fa;
-  --surface: #2b3035;
-  --navbar: #6c757d;
-  --accent: #0d6efd;
+  --surface: #313244;
+  --navbar: #181825;
+  --accent: #f5e0dc;
   /* Only used through the christmas: variant for now. */
   --edge: transparent;
   --highlight: #facc15;
