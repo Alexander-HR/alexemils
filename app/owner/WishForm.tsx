@@ -8,7 +8,8 @@ export type WishInput = Pick<
   "title" | "note" | "image_url" | "shop_url" | "shop_name" | "price" | "is_priority" | "category" | "kind"
 >;
 
-const input = "rounded bg-background px-3 py-2 outline-none focus:ring-2 focus:ring-accent";
+const input =
+  "rounded border border-edge bg-background px-3 py-2 text-foreground placeholder:text-overlay outline-none focus:border-edge-hover focus:ring-2 focus:ring-ring";
 
 // Add or edit a Wish. Empty optional fields are saved as null.
 export default function WishForm({
@@ -119,7 +120,7 @@ export default function WishForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded bg-accent px-3 py-2 hover:opacity-90 disabled:opacity-50"
+          className="rounded-lg bg-accent px-3 py-2 font-semibold text-accent-foreground transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
         >
           {submitLabel}
         </button>
@@ -127,7 +128,7 @@ export default function WishForm({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded border border-foreground/70 px-3 py-2 hover:bg-foreground/10"
+            className="rounded-lg border border-edge px-3 py-2 transition-colors duration-150 hover:border-edge-hover hover:bg-surface-hover christmas:border-foreground/70 christmas:hover:bg-foreground/10"
           >
             Cancel
           </button>

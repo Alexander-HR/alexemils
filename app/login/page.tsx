@@ -9,7 +9,7 @@ export default function Login() {
   return (
     <div className="mx-auto max-w-sm">
       <h1 className="mb-2 text-4xl font-light">Log in</h1>
-      <p className="mb-6 opacity-70">
+      <p className="mb-6 text-muted">
         No account? You can still claim Wishes as a Guest.
       </p>
       {/* The query string isn't known while prerendering. */}

@@ -22,10 +22,10 @@ export default function FilterPills({
             type="button"
             aria-pressed={selected}
             onClick={() => onChange(option.id)}
-            className={`rounded-full border px-3.5 py-1.5 text-sm ${
+            className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors duration-150 ${
               selected
-                ? "border-accent bg-accent"
-                : "border-foreground/30 hover:bg-foreground/10 christmas:border-edge"
+                ? "border-accent bg-accent font-semibold text-accent-foreground"
+                : "border-edge text-subtext hover:border-edge-hover hover:bg-surface-hover christmas:text-foreground christmas:hover:bg-foreground/10"
             }`}
           >
             {option.label}

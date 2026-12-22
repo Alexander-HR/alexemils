@@ -78,7 +78,7 @@ export default function WishList({ handle: handlePromise }: { handle: Promise<st
     return (
       <p>
         There&apos;s no wish list here.{" "}
-        <Link href="/wish-list" className="underline">
+        <Link href="/wish-list" className="text-link underline underline-offset-3 hover:text-link-hover christmas:text-foreground">
           See all wish lists
         </Link>
       </p>
@@ -130,9 +130,13 @@ export default function WishList({ handle: handlePromise }: { handle: Promise<st
     <>
       {data && data.others.length > 0 && (
         <nav aria-label="Other wish lists" className="mb-4 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-          <span className="opacity-70">Other wish lists:</span>
+          <span className="text-muted">Other wish lists:</span>
           {data.others.map((other) => (
-            <Link key={other.id} href={`/wish-list/${other.handle}`} className="underline hover:opacity-80">
+            <Link
+              key={other.id}
+              href={`/wish-list/${other.handle}`}
+              className="text-link underline underline-offset-3 transition-colors duration-150 hover:text-link-hover christmas:text-foreground christmas:hover:opacity-80"
+            >
               {other.owner_name}
             </Link>
           ))}
@@ -147,12 +151,12 @@ export default function WishList({ handle: handlePromise }: { handle: Promise<st
 
       <HowItWorks />
 
-      {error && <p className="mb-4 rounded bg-red-900/50 px-3 py-2">{error}</p>}
+      {error && <p className="mb-4 rounded border border-danger/40 bg-danger/15 px-3 py-2 text-danger">{error}</p>}
 
       {data === null ? (
-        <p className="opacity-70">Loading…</p>
+        <p className="text-muted">Loading…</p>
       ) : data.wishes.length === 0 ? (
-        <p className="opacity-70">No Wishes yet.</p>
+        <p className="text-muted">No Wishes yet.</p>
       ) : (
         <>
           <div className="mb-6 flex flex-wrap items-center gap-4">
@@ -161,7 +165,7 @@ export default function WishList({ handle: handlePromise }: { handle: Promise<st
             )}
             <SortSelect active={sort} onChange={(id) => setSort(id === DEFAULT_SORT ? null : id)} />
           </div>
-          {shown.length === 0 && <p className="opacity-70">No Wishes match this filter.</p>}
+          {shown.length === 0 && <p className="text-muted">No Wishes match this filter.</p>}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {shown.map((wish) => (
               <WishCard

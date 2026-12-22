@@ -14,7 +14,7 @@ const links = [
 
 export default function Navbar() {
   return (
-    <nav className="sticky top-0 z-30 flex flex-wrap items-center gap-x-4 gap-y-2 bg-navbar px-4 py-2">
+    <nav className="sticky top-0 z-30 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-surface bg-navbar px-4 py-2 christmas:border-b-0">
       {/* The pathname isn't known while prerendering a Wishlist (/wish-list/{handle}),
           so the links first render without a current page. */}
       <Suspense fallback={<NavLinks pathname={null} />}>
@@ -43,9 +43,15 @@ function NavLinks({ pathname }: { pathname: string | null }) {
             <Link
               href={href}
               aria-current={current ? "page" : undefined}
-              className={`block rounded px-3 py-1 hover:bg-foreground/10 ${
-                prominent ? "text-2xl font-semibold" : ""
-              } ${current ? "bg-foreground/15 font-semibold" : ""}`}
+              className={`block rounded px-3 py-1 transition-colors duration-150 ${
+                prominent
+                  ? "text-2xl font-semibold text-accent hover:bg-surface christmas:text-foreground christmas:hover:bg-foreground/10"
+                  : "text-subtext hover:bg-surface hover:text-accent christmas:text-foreground christmas:hover:bg-foreground/10"
+              } ${
+                current
+                  ? "bg-surface font-semibold text-ring christmas:bg-foreground/15 christmas:text-foreground"
+                  : ""
+              }`}
             >
               {label}
               {christmasEmoji && (

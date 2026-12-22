@@ -28,16 +28,16 @@ export default function WishlistIndex() {
   return (
     <>
       <h1 className="mb-6 text-5xl font-light">Wish lists</h1>
-      {error && <p className="mb-4 rounded bg-red-900/50 px-3 py-2">{error}</p>}
+      {error && <p className="mb-4 rounded border border-danger/40 bg-danger/15 px-3 py-2 text-danger">{error}</p>}
       {wishlists === null ? (
-        !error && <p className="opacity-70">Loading…</p>
+        !error && <p className="text-muted">Loading…</p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {wishlists.map((wishlist) => (
             <li key={wishlist.id}>
               <Link
                 href={`/wish-list/${wishlist.handle}`}
-                className="block rounded-lg bg-surface p-6 text-2xl hover:bg-foreground/10 christmas:rounded-2xl christmas:border christmas:border-edge"
+                className="block rounded-[10px] border border-edge bg-surface p-6 text-2xl text-foreground transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-edge-hover christmas:rounded-2xl christmas:hover:translate-y-0 christmas:hover:bg-foreground/10"
               >
                 {wishlistTitle(wishlist)}
               </Link>

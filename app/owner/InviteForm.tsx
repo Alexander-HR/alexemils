@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 import { inviteGifter } from "./actions";
 
-const input = "rounded bg-background px-3 py-2 outline-none focus:ring-2 focus:ring-accent";
+const input =
+  "rounded border border-edge bg-background px-3 py-2 text-foreground placeholder:text-overlay outline-none focus:border-edge-hover focus:ring-2 focus:ring-ring";
 
 export default function InviteForm() {
   const [state, action, pending] = useActionState(inviteGifter, null);
@@ -21,12 +22,12 @@ export default function InviteForm() {
       <button
         type="submit"
         disabled={pending}
-        className="rounded bg-accent px-3 py-2 hover:opacity-90 disabled:opacity-50"
+        className="rounded-lg bg-accent px-3 py-2 font-semibold text-accent-foreground transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
       >
         {pending ? "Sending…" : "Send invite"}
       </button>
       {state && (
-        <p className={`sm:basis-full ${state.ok ? "text-green-400" : "text-red-400"}`}>
+        <p className={`sm:basis-full ${state.ok ? "text-success" : "text-danger"}`}>
           {state.message}
         </p>
       )}

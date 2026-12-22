@@ -38,7 +38,7 @@ export default function LoginForm() {
           type="email"
           required
           autoComplete="email"
-          className="rounded bg-surface px-3 py-2 outline-none focus:ring-2 focus:ring-accent"
+          className="rounded border border-edge bg-surface px-3 py-2 text-foreground outline-none focus:border-edge-hover focus:ring-2 focus:ring-ring"
         />
       </label>
       <label className="flex flex-col gap-1">
@@ -48,14 +48,14 @@ export default function LoginForm() {
           type="password"
           required
           autoComplete="current-password"
-          className="rounded bg-surface px-3 py-2 outline-none focus:ring-2 focus:ring-accent"
+          className="rounded border border-edge bg-surface px-3 py-2 text-foreground outline-none focus:border-edge-hover focus:ring-2 focus:ring-ring"
         />
       </label>
-      {error && <p className="text-red-400">{error}</p>}
+      {error && <p className="text-danger">{error}</p>}
       <button
         type="submit"
         disabled={pending}
-        className="rounded bg-accent px-3 py-2 hover:opacity-90 disabled:opacity-50"
+        className="rounded-lg bg-accent px-3 py-2 font-semibold text-accent-foreground transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
       >
         {pending ? "Logging in…" : "Log in"}
       </button>

@@ -43,7 +43,8 @@ function check({ error }: { error: { message: string } | null }) {
   if (error) throw new Error(error.message);
 }
 
-const small = "rounded border border-foreground/70 px-2 py-1 text-sm hover:bg-foreground/10";
+const small =
+  "rounded border border-edge px-2 py-1 text-sm text-foreground transition-colors duration-150 hover:border-edge-hover hover:bg-surface-hover christmas:border-foreground/70 christmas:hover:bg-foreground/10";
 
 export default function OwnerPage() {
   const account = useAccount();
@@ -70,7 +71,7 @@ export default function OwnerPage() {
     return (
       <p>
         Only Owners can see this page.{" "}
-        <Link href="/login" className="underline">
+        <Link href="/login" className="text-link underline underline-offset-3 hover:text-link-hover christmas:text-foreground">
           Log in
         </Link>
       </p>
@@ -98,7 +99,10 @@ export default function OwnerPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-5xl font-light">Manage wishlist</h1>
-          <Link href={`/wish-list/${account.handle}`} className="text-sm underline hover:opacity-80">
+          <Link
+            href={`/wish-list/${account.handle}`}
+            className="text-sm text-link underline underline-offset-3 hover:text-link-hover christmas:text-foreground christmas:hover:opacity-80"
+          >
             View your wish list
           </Link>
         </div>
@@ -112,9 +116,9 @@ export default function OwnerPage() {
         </label>
       </div>
 
-      {error && <p className="rounded bg-red-900/50 px-3 py-2">{error}</p>}
+      {error && <p className="rounded border border-danger/40 bg-danger/15 px-3 py-2 text-danger">{error}</p>}
 
-      <section className="rounded-lg bg-surface p-4">
+      <section className="rounded-[10px] border border-edge bg-surface p-4 christmas:rounded-2xl">
         <h2 className="mb-4 text-2xl">Add a Wish</h2>
         <WishForm
           categories={categories}
@@ -131,13 +135,13 @@ export default function OwnerPage() {
       <section>
         <h2 className="mb-4 text-2xl">Wishes ({active.length})</h2>
         {data === null ? (
-          <p className="opacity-70">Loading…</p>
+          <p className="text-muted">Loading…</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {active.map((wish) => {
               const claims = claimsFor(wish.id).filter((c) => !c.reset_at);
               return (
-                <li key={wish.id} className="rounded-lg bg-surface p-4">
+                <li key={wish.id} className="rounded-[10px] border border-edge bg-surface p-4 christmas:rounded-2xl">
                   {editingId === wish.id ? (
                     <WishForm
                       initial={wish}
@@ -155,13 +159,15 @@ export default function OwnerPage() {
                     <>
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="text-lg">
-                          {wish.is_priority && <span className="mr-1 text-yellow-400 christmas:text-highlight">★</span>}
+                          {wish.is_priority && <span className="mr-1 text-highlight">★</span>}
                           {wish.title}
                           {wish.kind === "recurring" && (
-                            <span className="ml-2 text-sm opacity-60">Recurring</span>
+                            <span className="ml-2 text-sm text-muted">Recurring</span>
                           )}
                           {wish.category && (
-                            <span className="ml-2 text-sm opacity-60">{wish.category}</span>
+                            <span className="ml-2 rounded-full bg-tag px-2 py-0.5 text-xs font-semibold text-tag-foreground christmas:bg-transparent christmas:p-0 christmas:text-sm christmas:font-normal christmas:text-muted">
+                              {wish.category}
+                            </span>
                           )}
                         </h3>
                         <div className="flex flex-wrap gap-2">
@@ -203,7 +209,7 @@ export default function OwnerPage() {
                             </button>
                           )}
                           <button
-                            className={`${small} border-red-400 text-red-300`}
+                            className={`${small} border-danger/60 text-danger hover:border-danger hover:bg-danger/15`}
                             onClick={() =>
                               confirm(`Delete "${wish.title}" and all its Claims?`) &&
                               act(async () =>
@@ -224,7 +230,7 @@ export default function OwnerPage() {
                                 {claim.claimer_name}
                               </span>
                               <button
-                                className="text-red-300 underline hover:opacity-80"
+                                className="text-danger underline underline-offset-3 hover:opacity-80"
                                 onClick={() =>
                                   act(async () =>
                                     check(await supabase.from("claims").delete().eq("id", claim.id)),
@@ -252,10 +258,10 @@ export default function OwnerPage() {
           {received.map((wish) => {
             const givers = claimsFor(wish.id).map((c) => c.claimer_name);
             return (
-              <li key={wish.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface p-4">
+              <li key={wish.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-edge bg-surface p-4 christmas:rounded-2xl">
                 <div>
                   <h3 className="text-lg">{wish.title}</h3>
-                  <p className="text-sm opacity-70">
+                  <p className="text-sm text-muted">
                     Received {new Date(wish.received_at!).toLocaleDateString()}
                     {givers.length > 0 && ` · from ${givers.join(", ")}`}
                   </p>
@@ -276,9 +282,9 @@ export default function OwnerPage() {
         </ul>
       </section>
 
-      <section className="rounded-lg bg-surface p-4">
+      <section className="rounded-[10px] border border-edge bg-surface p-4 christmas:rounded-2xl">
         <h2 className="mb-1 text-2xl">Invite family</h2>
-        <p className="mb-4 text-sm opacity-70">
+        <p className="mb-4 text-sm text-muted">
           They&apos;ll get an email to choose a password, then claim under this name.
         </p>
         <InviteForm />

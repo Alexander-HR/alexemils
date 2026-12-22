@@ -31,7 +31,7 @@ export default function SetPasswordForm() {
   }
 
   const input =
-    "rounded bg-surface px-3 py-2 outline-none focus:ring-2 focus:ring-accent";
+    "rounded border border-edge bg-surface px-3 py-2 text-foreground outline-none focus:border-edge-hover focus:ring-2 focus:ring-ring";
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -43,11 +43,11 @@ export default function SetPasswordForm() {
         Repeat password
         <input name="confirm" type="password" required minLength={6} autoComplete="new-password" className={input} />
       </label>
-      {error && <p className="text-red-400">{error}</p>}
+      {error && <p className="text-danger">{error}</p>}
       <button
         type="submit"
         disabled={pending}
-        className="rounded bg-accent px-3 py-2 hover:opacity-90 disabled:opacity-50"
+        className="rounded-lg bg-accent px-3 py-2 font-semibold text-accent-foreground transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
       >
         {pending ? "Saving…" : "Save password"}
       </button>

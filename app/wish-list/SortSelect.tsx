@@ -16,7 +16,7 @@ export default function SortSelect({
       <select
         value={active}
         onChange={(e) => onChange(e.target.value as SortId)}
-        className="rounded bg-surface px-3 py-1.5 outline-none focus:ring-2 focus:ring-accent christmas:rounded-full christmas:border christmas:border-edge"
+        className="rounded border border-edge bg-surface px-3 py-1.5 text-foreground outline-none focus:border-edge-hover focus:ring-2 focus:ring-ring christmas:rounded-full"
       >
         {SORT_OPTIONS.map((option) => (
           <option key={option.id} value={option.id}>

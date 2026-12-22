@@ -3,26 +3,81 @@
 /* Styles that apply only while the Christmas Theme is active, e.g. christmas:rounded-2xl. */
 @custom-variant christmas (&:where([data-theme="christmas"], [data-theme="christmas"] *));
 
-/* Standard Theme. Seasonal Themes (Christmas, Birthday) will override these tokens. */
+/* Standard Theme (Catppuccin Mocha). Seasonal Themes (Christmas, Birthday) override these tokens. */
 :root {
-  --background: #1e1e2e;
-  --foreground: #f8f9fa;
-  --surface: #313244;
-  --navbar: #181825;
-  --accent: #f5e0dc;
-  /* Only used through the christmas: variant for now. */
-  --edge: transparent;
-  --highlight: #facc15;
+  /* Catppuccin Mocha palette */
+  /* Surfaces & Backgrounds */
+  --ctp-crust: #11111b;     /* Deepest background (footers, terminal blocks) */
+  --ctp-mantle: #181825;    /* Secondary background (navbar, sidebar) */
+  --ctp-base: #1e1e2e;      /* Main page background */
+  --ctp-surface0: #313244;  /* Cards, buttons, code backgrounds */
+  --ctp-surface1: #45475a;  /* Borders, hover states */
+  --ctp-surface2: #585b70;  /* Active borders */
+
+  /* Typography */
+  --ctp-text: #cdd6f4;      /* Main body text */
+  --ctp-subtext1: #bac2de;  /* Headings/secondary emphasis */
+  --ctp-subtext0: #a6adc8;  /* Muted captions, dates, metadata */
+  --ctp-overlay0: #6c7086;  /* Comments, subtle dividers */
+
+  /* Accents */
+  --ctp-mauve: #cba6f7;     /* Primary brand / accent color */
+  --ctp-lavender: #b4befe;  /* Focus rings, active nav states */
+  --ctp-blue: #89b4fa;      /* Links */
+  --ctp-sapphire: #74c7ec;  /* Link hover */
+  --ctp-teal: #94e2d5;      /* Badges, secondary tags */
+  --ctp-green: #a6e3a1;     /* Success states, availability status */
+  --ctp-peach: #fab387;     /* Highlights, warnings */
+  --ctp-red: #f38ba8;       /* Errors */
+
+  /* Semantic tokens */
+  --background: var(--ctp-base);
+  --foreground: var(--ctp-text);
+  --subtext: var(--ctp-subtext1);
+  --muted: var(--ctp-subtext0);
+  --overlay: var(--ctp-overlay0);
+  --surface: var(--ctp-surface0);
+  --surface-hover: var(--ctp-surface1);
+  --navbar: var(--ctp-mantle);
+  --footer: var(--ctp-crust);
+  --accent: var(--ctp-mauve);
+  --accent-foreground: var(--ctp-crust);
+  --ring: var(--ctp-lavender);
+  --edge: var(--ctp-surface1);
+  --edge-hover: var(--ctp-lavender);
+  --edge-active: var(--ctp-surface2);
+  --highlight: var(--ctp-peach);
+  --link: var(--ctp-blue);
+  --link-hover: var(--ctp-sapphire);
+  --tag: var(--ctp-teal);
+  --tag-foreground: var(--ctp-crust);
+  --success: var(--ctp-green);
+  --danger: var(--ctp-red);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-subtext: var(--subtext);
+  --color-muted: var(--muted);
+  --color-overlay: var(--overlay);
   --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
   --color-navbar: var(--navbar);
+  --color-footer: var(--footer);
   --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-ring: var(--ring);
   --color-edge: var(--edge);
+  --color-edge-hover: var(--edge-hover);
+  --color-edge-active: var(--edge-active);
   --color-highlight: var(--highlight);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-tag: var(--tag);
+  --color-tag-foreground: var(--tag-foreground);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -32,18 +87,43 @@
 :root[data-theme="christmas"] {
   --background: #0e1511;
   --foreground: #e3ece4;
+  --subtext: #c5d3c7;
+  --muted: #99ac9c;
+  --overlay: #6b7d6e;
   --surface: #141e18;
+  --surface-hover: #1c2a21;
   --navbar: #8b2e2e;
+  --footer: #0a0f0c;
   --accent: #8b2e2e;
+  --accent-foreground: #e3ece4;
+  --ring: #dfb461;
   --edge: #23332a;
+  --edge-hover: #354d3e;
+  --edge-active: #354d3e;
   --highlight: #dfb461;
+  --link: #e3ece4;
+  --link-hover: #dfb461;
+  --tag: transparent;
+  --tag-foreground: #e3ece4;
+  --success: #86efac;
+  --danger: #fca5a5;
 }
 
-/* On <html> too, so overscrolling past the page edge shows the same colour. */
-html,
-body {
-  background: var(--background);
-  color: var(--foreground);
+@layer base {
+  /* On <html> too, so overscrolling past the page edge shows the same colour. */
+  html,
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  :is(h1, h2, h3) {
+    color: var(--foreground);
+  }
+
+  p {
+    color: var(--subtext);
+  }
 }
 
 /* The glow is drawn once over the first screen; left to repeat, it would

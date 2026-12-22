@@ -18,11 +18,11 @@ type Props = {
   onCancel: (claimId: string) => Promise<void>;
 };
 
-const button = "rounded px-3 py-1.5 text-sm disabled:cursor-not-allowed";
-const primary = `${button} bg-accent hover:opacity-90 disabled:bg-foreground/20 disabled:opacity-60`;
-const secondary = `${button} border border-foreground/70 hover:bg-foreground/10`;
+const button = "rounded-lg px-3 py-1.5 text-sm transition-[border-color,background-color,opacity] duration-150 disabled:cursor-not-allowed";
+const primary = `${button} bg-accent font-semibold text-accent-foreground hover:opacity-90 disabled:bg-surface-hover disabled:text-muted disabled:opacity-60`;
+const secondary = `${button} border border-edge text-foreground hover:border-edge-hover hover:bg-surface-hover christmas:border-foreground/70 christmas:hover:bg-foreground/10`;
 const pill =
-  "absolute bottom-2 left-2 z-10 max-w-[calc(100%-1rem)] truncate rounded-full bg-background/85 px-3 py-1.5 text-xs font-semibold christmas:border christmas:border-edge";
+  "absolute bottom-2 left-2 z-10 max-w-[calc(100%-1rem)] truncate rounded-full border border-edge bg-background/85 px-3 py-1.5 text-xs font-semibold text-foreground transition-colors duration-150";
 
 export default function WishCard(props: Props) {
   const { wish, claims, showClaims } = props;
@@ -31,7 +31,7 @@ export default function WishCard(props: Props) {
   const shop = shopOf(wish);
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-lg bg-surface christmas:rounded-2xl christmas:border christmas:border-edge christmas:p-3 christmas:shadow-sm">
+    <article className="flex flex-col overflow-hidden rounded-[10px] border border-edge bg-surface transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-edge-hover christmas:rounded-2xl christmas:p-3 christmas:shadow-sm christmas:hover:translate-y-0">
       <div className="relative christmas:overflow-hidden christmas:rounded-xl">
         {wish.image_url ? (
           // External URLs from anywhere, so a plain <img> rather than next/image.
@@ -44,7 +44,7 @@ export default function WishCard(props: Props) {
             }`}
           />
         ) : (
-          <div className="h-48 bg-foreground/10 christmas:h-auto christmas:aspect-[4/3]" />
+          <div className="h-48 bg-surface-hover christmas:h-auto christmas:aspect-[4/3] christmas:bg-foreground/10" />
         )}
         {shop && <ShopPill shop={shop} />}
         {takenClaim && (
@@ -58,17 +58,17 @@ export default function WishCard(props: Props) {
       <div className="flex flex-1 flex-col gap-2 p-4 christmas:px-1 christmas:pb-1">
         <h2 className="text-xl">
           {wish.is_priority && (
-            <span title="Really want this" className="mr-1 text-yellow-400 christmas:text-highlight">
+            <span title="Really want this" className="mr-1 text-highlight">
               ★
             </span>
           )}
           {wish.title}
         </h2>
-        {wish.note && <p className="opacity-80">{wish.note}</p>}
-        <div className="flex flex-wrap items-center gap-x-3 text-sm opacity-80">
-          {wish.price && <span className="christmas:font-semibold christmas:text-highlight">{wish.price}</span>}
+        {wish.note && <p className="text-subtext">{wish.note}</p>}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+          {wish.price && <span className="font-semibold text-highlight">{wish.price}</span>}
           {wish.category && (
-            <span className="rounded-full border border-foreground/30 px-2 py-0.5 text-xs christmas:border-edge">
+            <span className="rounded-full bg-tag px-2.5 py-0.5 text-xs font-semibold text-tag-foreground christmas:border christmas:border-edge christmas:bg-transparent christmas:px-2 christmas:font-normal">
               {wish.category}
             </span>
           )}
@@ -91,7 +91,7 @@ function ShopPill({ shop }: { shop: Shop }) {
       target="_blank"
       rel="noreferrer"
       title={`Where to buy: ${shop.name}`}
-      className={`${pill} hover:bg-background hover:underline`}
+      className={`${pill} hover:border-edge-hover hover:bg-background hover:text-link-hover hover:underline christmas:hover:text-foreground`}
     >
       <span className="sr-only">Where to buy: </span>
       {shop.name}
@@ -153,7 +153,7 @@ function RecurringClaims(props: Props) {
       {count > 0 && (
         <p className="text-sm">
           {count === 1 ? "1 person has" : `${count} people have`} bought this
-          <span className="opacity-70">
+          <span className="text-muted">
             {" "}
             ({claims.map((c) => (c.claimer_id === myUserId ? "you" : c.claimer_name)).join(", ")})
           </span>
@@ -205,7 +205,7 @@ function ClaimButton({ wish, knownName, onClaim, label }: Props & { label: strin
         onChange={(e) => setName(e.target.value)}
         placeholder="Your name"
         aria-label="Your name"
-        className="min-w-0 flex-1 rounded bg-background px-2 py-1.5 text-sm outline-none focus:ring-2 focus:ring-accent"
+        className="min-w-0 flex-1 rounded border border-edge bg-background px-2 py-1.5 text-sm text-foreground placeholder:text-overlay outline-none focus:border-edge-hover focus:ring-2 focus:ring-ring"
       />
       <button type="submit" disabled={!name.trim()} className={primary}>
         {label}

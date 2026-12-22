@@ -15,7 +15,7 @@ export default function PersonalMessage({ wishlist, isOwner }: { wishlist: Wishl
   const [error, setError] = useState<string | null>(null);
 
   if (!isOwner) {
-    return saved ? <p className="mb-6 max-w-2xl whitespace-pre-line opacity-80">{saved}</p> : null;
+    return saved ? <p className="mb-6 max-w-2xl whitespace-pre-line text-subtext">{saved}</p> : null;
   }
 
   async function save() {
@@ -42,21 +42,21 @@ export default function PersonalMessage({ wishlist, isOwner }: { wishlist: Wishl
         rows={3}
         placeholder="A small personal message for everyone visiting your wishlist…"
         aria-label="Personal message"
-        className="rounded bg-surface px-3 py-2 outline-none focus:ring-2 focus:ring-accent christmas:rounded-xl christmas:border christmas:border-edge"
+        className="rounded-[10px] border border-edge bg-surface px-3 py-2 text-foreground placeholder:text-overlay outline-none focus:border-edge-hover focus:ring-2 focus:ring-ring christmas:rounded-xl"
       />
       <div className="flex items-center gap-3 text-sm">
         <button
           type="button"
           onClick={save}
           disabled={!changed || saving}
-          className="rounded bg-accent px-3 py-1.5 hover:opacity-90 disabled:cursor-not-allowed disabled:bg-foreground/20 disabled:opacity-60"
+          className="rounded-lg bg-accent px-3 py-1.5 font-semibold text-accent-foreground transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:bg-surface-hover disabled:text-muted disabled:opacity-60"
         >
           {saving ? "Saving…" : "Save message"}
         </button>
-        <span className="opacity-60">
+        <span className="text-muted">
           {draft.length}/{MAX_LENGTH}
         </span>
-        {error && <span className="text-red-400">{error}</span>}
+        {error && <span className="text-danger">{error}</span>}
       </div>
     </div>
   );

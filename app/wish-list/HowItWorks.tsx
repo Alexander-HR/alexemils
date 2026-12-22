@@ -39,7 +39,7 @@ export default function HowItWorks() {
           aria-expanded={open}
           aria-controls="how-it-works-steps"
           onClick={() => setDismissed(open ? "yes" : null)}
-          className="text-sm underline opacity-70 hover:opacity-100"
+          className="text-sm text-link underline underline-offset-3 transition-colors duration-150 hover:text-link-hover christmas:text-foreground christmas:opacity-70 christmas:hover:opacity-100"
         >
           {open ? "Got it, hide this" : "How does this work?"}
         </button>
@@ -48,15 +48,15 @@ export default function HowItWorks() {
         {STEPS.map((step, i) => (
           <li
             key={step.title}
-            className="rounded-lg bg-surface p-4 christmas:rounded-2xl christmas:border christmas:border-edge"
+            className="rounded-[10px] border border-edge bg-surface p-4 christmas:rounded-2xl"
           >
             <h3 className="mb-1 text-lg">
-              <span aria-hidden className="mr-2 opacity-60">
+              <span aria-hidden className="mr-2 text-muted">
                 {i + 1}.
               </span>
               {step.title}
             </h3>
-            <p className="text-sm opacity-80">{step.text}</p>
+            <p className="text-sm text-subtext">{step.text}</p>
           </li>
         ))}
       </ol>
