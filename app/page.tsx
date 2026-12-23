@@ -5,8 +5,9 @@ export default function Home() {
       <p>
         Feel free to explore my website, It&apos;s small and under construction but at least the Wishlist worked before Christmas
       </p>
-      <a href="slipshift.app">
+      <a href="https://slipshift.app">
         Slipshift
-	    </a>
+      </a>
+    </>
   );
 }
