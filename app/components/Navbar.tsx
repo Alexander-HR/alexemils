@@ -10,6 +10,7 @@ const links = [
   { href: "/", label: "AlexEmils", christmasEmoji: "🎄", prominent: true },
   { href: "/about-me", label: "About Me" },
   { href: "/wish-list", label: "Wish List" },
+  { href: "/beading-grid", label: "Beading Grid" },
 ];
 
 export default function Navbar() {
