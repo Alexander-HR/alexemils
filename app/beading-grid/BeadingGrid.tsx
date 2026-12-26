@@ -4,66 +4,148 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   GRID_SIZE,
   PALETTE,
-  PALETTE_BY_ID,
+  beginStroke,
   buildBeadCountExport,
+  commitGrid,
   createGrid,
+  createHistory,
+  endStroke,
   formatBeadExportJson,
   paintCell,
+  paintInStroke,
+  quantizeRgbaToGrid,
+  redoHistory,
+  undoHistory,
   type BeadCell,
+  type GridHistory,
 } from "./beading";
+import {
+  attachGridInteractions,
+  renderGrid,
+  type GridInteractionHandlers,
+} from "./gridView";
 
-function getCellIndexFromPoint(clientX: number, clientY: number): number | null {
-  const el = document.elementFromPoint(clientX, clientY);
-  if (!(el instanceof HTMLElement)) return null;
-  const raw = el.closest<HTMLElement>("[data-cell-index]")?.dataset.cellIndex;
-  if (raw === undefined) return null;
-  const index = Number(raw);
-  return Number.isInteger(index) ? index : null;
+const MAX_DECODE_DIMENSION = 128;
+
+function isPngFile(file: File): boolean {
+  if (file.type === "image/png") return true;
+  return file.type === "" && file.name.toLowerCase().endsWith(".png");
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
 }
 
 export default function BeadingGrid() {
-  const [grid, setGrid] = useState<readonly BeadCell[]>(() => createGrid());
+  const [history, setHistory] = useState<GridHistory>(() => createHistory());
   const [selectedColor, setSelectedColor] = useState<BeadCell>(PALETTE[2].id);
-  const [exportStatus, setExportStatus] = useState<string>("");
-  const isPaintingRef = useRef(false);
+  const [statusMessage, setStatusMessage] = useState<string>("");
+  const [isErrorStatus, setIsErrorStatus] = useState<boolean>(false);
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const handlersRef = useRef<GridInteractionHandlers>({
+    onStrokeStart: () => {},
+    onStrokeMove: () => {},
+    onStrokeEnd: () => {},
+    onCellClick: () => {},
+  });
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const grid = history.present;
+  const canUndo = history.past.length > 0;
+  const canRedo = history.future.length > 0;
 
   useEffect(() => {
-    const stopPainting = () => {
-      isPaintingRef.current = false;
+    handlersRef.current = {
+      onStrokeStart: (index) => {
+        setHistory((h) => paintInStroke(beginStroke(h), index, selectedColor));
+      },
+      onStrokeMove: (index) => {
+        setHistory((h) => paintInStroke(h, index, selectedColor));
+      },
+      onStrokeEnd: () => {
+        setHistory((h) => endStroke(h));
+      },
+      onCellClick: (index) => {
+        setHistory((h) => commitGrid(h, paintCell(h.present, index, selectedColor)));
+      },
     };
-    window.addEventListener("pointerup", stopPainting);
-    window.addEventListener("pointercancel", stopPainting);
-    return () => {
-      window.removeEventListener("pointerup", stopPainting);
-      window.removeEventListener("pointercancel", stopPainting);
+  }, [selectedColor]);
+
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el) return;
+    return attachGridInteractions(el, () => handlersRef.current);
+  }, []);
+
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el) return;
+    renderGrid(el, grid, GRID_SIZE);
+  }, [grid]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (isEditableTarget(event.target)) return;
+      if (event.altKey) return;
+      const key = event.key.toLowerCase();
+      if ((event.metaKey || event.ctrlKey) && key === "z") {
+        event.preventDefault();
+        setHistory((h) => (event.shiftKey ? redoHistory(h) : undoHistory(h)));
+      } else if (event.ctrlKey && !event.metaKey && key === "y") {
+        event.preventDefault();
+        setHistory((h) => redoHistory(h));
+      }
     };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   const summary = useMemo(() => buildBeadCountExport(grid), [grid]);
   const jsonOutput = useMemo(() => formatBeadExportJson(grid), [grid]);
 
-  function applyPaint(index: number) {
-    setGrid((current) => paintCell(current, index, selectedColor));
-  }
+  async function handlePngUpload(event: React.ChangeEvent<HTMLInputElement>) {
+    const input = event.target;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
 
-  function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    const index = getCellIndexFromPoint(event.clientX, event.clientY);
-    if (index === null) return;
-    event.preventDefault();
-    isPaintingRef.current = true;
-    applyPaint(index);
-  }
-
-  function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    if (!isPaintingRef.current) return;
-    if (event.pointerType === "mouse" && (event.buttons & 1) === 0) {
-      isPaintingRef.current = false;
+    if (!isPngFile(file)) {
+      setIsErrorStatus(true);
+      setStatusMessage("Please select a PNG image file.");
       return;
     }
-    const index = getCellIndexFromPoint(event.clientX, event.clientY);
-    if (index !== null) {
-      applyPaint(index);
+
+    let bitmap: ImageBitmap | null = null;
+    try {
+      bitmap = await createImageBitmap(file);
+      const maxSide = Math.max(bitmap.width, bitmap.height);
+      const scale = maxSide > MAX_DECODE_DIMENSION ? MAX_DECODE_DIMENSION / maxSide : 1;
+      const targetWidth = Math.max(1, Math.round(bitmap.width * scale));
+      const targetHeight = Math.max(1, Math.round(bitmap.height * scale));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        throw new Error("Could not initialize 2D canvas context.");
+      }
+
+      ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
+      const imageData = ctx.getImageData(0, 0, targetWidth, targetHeight);
+      const quantized = quantizeRgbaToGrid(imageData.data, targetWidth, targetHeight);
+      const nextSummary = buildBeadCountExport(quantized);
+
+      setHistory((h) => commitGrid(h, quantized));
+      setIsErrorStatus(false);
+      setStatusMessage(`Imported ${file.name} (${nextSummary.totalBeads} beads)`);
+    } catch {
+      setIsErrorStatus(true);
+      setStatusMessage(`Could not import ${file.name}. Make sure it is a valid PNG.`);
+    } finally {
+      bitmap?.close();
     }
   }
 
@@ -77,12 +159,14 @@ export default function BeadingGrid() {
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    setExportStatus("Downloaded beading-counts.json");
+    setIsErrorStatus(false);
+    setStatusMessage("Downloaded beading-counts.json");
   }
 
   function handleClear() {
-    setGrid(createGrid());
-    setExportStatus("");
+    setHistory((h) => commitGrid(h, createGrid()));
+    setIsErrorStatus(false);
+    setStatusMessage("");
   }
 
   const totalCells = GRID_SIZE * GRID_SIZE;
@@ -92,8 +176,8 @@ export default function BeadingGrid() {
       <header className="space-y-1">
         <h1 className="text-4xl font-light">Beading Grid Prototype</h1>
         <p className="text-foreground/75">
-          Click or drag to place beads on the {GRID_SIZE}x{GRID_SIZE} board. Counts update live and
-          export as JSON.
+          Click, drag, or import a PNG to place beads on the {GRID_SIZE}x{GRID_SIZE} board. Undo
+          and redo strokes, and export live counts as JSON.
         </p>
       </header>
 
@@ -140,42 +224,46 @@ export default function BeadingGrid() {
           </div>
 
           <div
+            ref={gridRef}
             className="mx-auto grid aspect-square w-full max-w-[34rem] touch-none select-none grid-cols-16 gap-0.5 rounded-lg border border-foreground/20 bg-background p-2"
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
             aria-label="16 by 16 beading grid"
             role="group"
-          >
-            {grid.map((cell, index) => {
-              const row = Math.floor(index / GRID_SIZE) + 1;
-              const col = (index % GRID_SIZE) + 1;
-              const color = cell ? PALETTE_BY_ID[cell] : null;
-              return (
-                <button
-                  key={index}
-                  type="button"
-                  data-cell-index={index}
-                  onClick={() => applyPaint(index)}
-                  aria-label={`Row ${row}, Column ${col}: ${color ? color.name : "Empty"}`}
-                  className="flex aspect-square items-center justify-center rounded-sm bg-foreground/[0.04] transition-colors hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-highlight"
-                >
-                  {color ? (
-                    <span
-                      aria-hidden
-                      className="flex h-[82%] w-[82%] items-center justify-center rounded-full border border-black/25 shadow-inner"
-                      style={{ backgroundColor: color.hex }}
-                    >
-                      <span className="h-[28%] w-[28%] rounded-full bg-background/70" />
-                    </span>
-                  ) : (
-                    <span aria-hidden className="h-[18%] w-[18%] rounded-full bg-foreground/25" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          />
 
           <div className="flex flex-wrap items-center gap-3">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/png"
+              data-testid="png-upload-input"
+              onChange={handlePngUpload}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="rounded-lg border border-foreground/20 px-4 py-2 text-sm hover:bg-foreground/10"
+            >
+              Import PNG
+            </button>
+            <button
+              type="button"
+              data-testid="undo-button"
+              disabled={!canUndo}
+              onClick={() => setHistory((h) => undoHistory(h))}
+              className="rounded-lg border border-foreground/20 px-4 py-2 text-sm hover:bg-foreground/10 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Undo
+            </button>
+            <button
+              type="button"
+              data-testid="redo-button"
+              disabled={!canRedo}
+              onClick={() => setHistory((h) => redoHistory(h))}
+              className="rounded-lg border border-foreground/20 px-4 py-2 text-sm hover:bg-foreground/10 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Redo
+            </button>
             <button
               type="button"
               onClick={handleExportJson}
@@ -190,9 +278,12 @@ export default function BeadingGrid() {
             >
               Clear grid
             </button>
-            {exportStatus && (
-              <span className="text-sm text-foreground/75" role="status">
-                {exportStatus}
+            {statusMessage && (
+              <span
+                className={`text-sm ${isErrorStatus ? "text-red-500" : "text-foreground/75"}`}
+                role="status"
+              >
+                {statusMessage}
               </span>
             )}
           </div>
