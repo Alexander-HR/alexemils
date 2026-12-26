@@ -376,10 +376,28 @@ export default function BeadingGrid() {
 
   function handlePngImport(options: {
     readonly nextPanels: PanelTuple;
+    readonly nextPalette: readonly PaletteSwatch[];
+    readonly nextSelectedColor: HexColor | null;
     readonly target: PngImportTarget;
     readonly statusMessage: string;
   }) {
     setHistory((h) => commitPanels(h, options.nextPanels));
+    const paletteChanged = options.nextPalette !== palette;
+    if (paletteChanged) {
+      setPalette(options.nextPalette);
+    }
+    const selectedStillInPalette = options.nextPalette.some(
+      (swatch) => swatch.hex === selectedColor,
+    );
+    if (
+      options.nextSelectedColor !== null &&
+      (paletteChanged || !selectedStillInPalette)
+    ) {
+      setSelectedColor(options.nextSelectedColor);
+      if (options.nextSelectedColor !== selectedColor && toolKind === "eraser") {
+        setToolKind("brush");
+      }
+    }
     if (
       options.target.kind === "panel" &&
       !activePanels[options.target.panel]
@@ -530,6 +548,7 @@ export default function BeadingGrid() {
           arrangement={arrangement}
           activePanels={activePanels}
           view={view}
+          showSeams={showSeams}
           palette={palette}
           onClose={() => setIsPngDialogOpen(false)}
           onImport={handlePngImport}
