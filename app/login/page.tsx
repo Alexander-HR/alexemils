@@ -16,7 +16,9 @@ export default function Login() {
       <Suspense>
         <LinkError />
       </Suspense>
-      <LoginForm />
+      <Suspense>
+        <LoginForm />
+      </Suspense>
     </div>
   );
 }
