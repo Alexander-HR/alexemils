@@ -1,11 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/utils/supabase/client";
+import { safeNextPath } from "./redirect";
 
 export default function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -25,7 +27,7 @@ export default function LoginForm() {
       setPending(false);
       return;
     }
-    router.push("/wish-list");
+    router.push(safeNextPath(searchParams.get("next")));
     router.refresh();
   }
 
